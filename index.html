@@ -64,7 +64,7 @@ function controle(k,depois){const q=carrinho.get(k)||0;
   menos.ariaLabel="Menos";mais.ariaLabel="Mais";return el("div",{className:"qtd"},menos,el("b",{textContent:String(q)}),mais)}
 function cartao(x,k,depois){const f=foto(x.f);
   return el("div",{className:"item"},f?el("img",{className:"foto",src:f,alt:""}):el("div",{className:"foto",textContent:x.s?"🛠️":"📦"}),
-    el("div",{className:"nome"},x.n,x.g?el("small",{textContent:x.g}):null,el("b",{textContent:brl(x.v)})),controle(k,depois))}
+    el("div",{className:"nome"},x.n,x.d?el("small",{textContent:x.d}):null,x.g?el("small",{textContent:x.g}):null,el("b",{textContent:brl(x.v)})),controle(k,depois))}
 function barra(){const n=escolhidos().reduce((s,x)=>s+x.q,0),b=$("barra");b.replaceChildren();b.hidden=tela!=="lista"||!n;
   if(!b.hidden)b.append(botao(`Ver pedido: ${n} ${n===1?"item":"itens"} · ${brl(total())}`,"bt",()=>{tela="pedido";desenha();scrollTo(0,0)}))}
 function lista(){const L=$("lista");if(!L)return;const q=busca.toLowerCase();L.replaceChildren();
@@ -97,7 +97,7 @@ async function abrir(){const slug=new URLSearchParams(location.search).get("c")|
   catch(e){falha("Não consegui abrir o catálogo","Confira a internet e tente de novo.",true);return}
   if(!d||!Array.isArray(d.itens)){falha("Catálogo indisponível","Este catálogo não está no ar. Fale com a loja.");return}
   loja={nome:texto(d.nome,120)||"Catálogo",tel:String(d.tel||"").replace(/\D/g,"").slice(0,13)};
-  itens=d.itens.slice(0,300).filter(x=>x&&x.n).map(x=>({n:texto(x.n,120),v:Math.max(0,Number(x.v)||0),g:texto(x.g,40),s:!!x.s,f:x.f}));
+  itens=d.itens.slice(0,300).filter(x=>x&&x.n).map(x=>({n:texto(x.n,120),v:Math.max(0,Number(x.v)||0),d:texto(x.d,200),g:texto(x.g,40),s:!!x.s,f:x.f}));
   document.title=loja.nome+" – Catálogo";$("nome").textContent=loja.nome;
   $("info").textContent=[d.endereco,d.atende,d.horario].map(t=>texto(t,400)).filter(Boolean).join(" · ");
   if(foto(d.logo)){$("logo").src=d.logo;$("logo").hidden=false}
