@@ -73,15 +73,38 @@ function lista(){const L=$("lista");if(!L)return;const q=busca.toLowerCase();L.r
 function mensagem(){const L=[`*${loja.nome}*`,"","*PEDIDO PELO CATÁLOGO*","","*Cliente*","Nome: "+dados.nome.trim(),"Entrega: "+(dados.ent.trim()||"Retirada na loja"),""];
   escolhidos().forEach(x=>L.push(`${x.q}x ${x.i.n} (${brl(x.i.v)}) – ${brl(x.q*x.i.v)}`));L.push(`*Total: ${brl(total())}*`);if(dados.obs.trim())L.push("Obs.: "+dados.obs.trim());return L.join("\n")}
 function campo(id,rotulo,chave,area,extra){const e=el(area?"textarea":"input",Object.assign({id,value:dados[chave],maxLength:200,oninput:ev=>{dados[chave]=ev.target.value}},extra||{}));return[el("label",{htmlFor:id,textContent:rotulo}),e]}
+
+let slugAtual="",enviando=false;
+const zap=()=>{let t=loja.tel;if(t.length===10||t.length===11)t="55"+t;return"https://wa.me/"+t+"?text="+encodeURIComponent(mensagem())};
+async function enviar(){
+  const erro=document.querySelector(".aviso.erro");if(enviando)return;
+  if(!dados.nome.trim()){erro.textContent="Digite o seu nome.";$("cn").focus();return}
+  enviando=true;erro.textContent="Enviando…";
+  const itensPed=escolhidos().map(x=>({n:x.i.n,q:x.q}));
+  try{
+    const r=await fetch(BASE+"/rest/v1/rpc/enviar_pedido_catalogo",{method:"POST",headers:{apikey:CHAVE,"Content-Type":"application/json"},
+      body:JSON.stringify({p_slug:slugAtual,p_nome:dados.nome.trim().slice(0,80),p_entrega:dados.ent.trim().slice(0,200),p_obs:dados.obs.trim().slice(0,300),p_itens:itensPed})});
+    if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}
+      enviando=false;
+      erro.textContent=r.status>=400&&r.status<500&&m&&m.length<160&&!/^\W*(JWT|permission|new row)/i.test(m)?m:"Não consegui enviar agora. Use o botão do WhatsApp abaixo.";
+      mostraZap(erro);return}
+    pedidoFeito={nome:dados.nome.trim(),total:total(),msg:mensagem()};
+    carrinho.clear();dados.obs="";enviando=false;tela="feito";desenha();scrollTo(0,0)}
+  catch(e){enviando=false;erro.textContent="Sem internet agora. Use o botão do WhatsApp abaixo.";mostraZap(erro)}}
+let pedidoFeito=null;
+function mostraZap(ref){if(document.getElementById("zapbt"))return;const b=botao("Enviar pelo WhatsApp","bt grande simples",()=>{location.href=zap()});b.id="zapbt";ref.after(b)}
 function desenha(){const m=$("main");m.replaceChildren();
+  if(tela==="feito"&&pedidoFeito){
+    m.append(el("h2",{textContent:"Pedido enviado!"}),el("p",{className:"aviso",textContent:"A loja recebeu o seu pedido de "+brl(pedidoFeito.total)+", "+pedidoFeito.nome+". Ela vai conferir o estoque e combinar o pagamento com você."}),
+      botao("Avisar também pelo WhatsApp","bt grande simples",()=>{location.href="https://wa.me/"+(loja.tel.length<=11?"55":"")+loja.tel+"?text="+encodeURIComponent(pedidoFeito.msg)}),
+      botao("Fazer outro pedido","bt grande",()=>{tela="lista";pedidoFeito=null;desenha();scrollTo(0,0)}));barra();return}
   if(tela==="pedido"&&carrinho.size){
     const erro=el("p",{className:"aviso erro",role:"alert"});
     m.append(el("h2",{textContent:"Seu pedido"}),...escolhidos().map(x=>cartao(x.i,x.k,desenha)),el("div",{className:"total"},el("span",{textContent:"Total"}),el("span",{textContent:brl(total())})),
       el("h2",{textContent:"Seus dados"}),...campo("cn","Seu nome","nome",false,{autocomplete:"name"}),...campo("ce","Endereço de entrega (deixe em branco para retirar na loja)","ent",false,{autocomplete:"street-address"}),...campo("co","Observações (opcional)","obs",true),erro,
-      botao("Enviar pedido pelo WhatsApp","bt grande",()=>{if(!dados.nome.trim()){erro.textContent="Digite o seu nome.";$("cn").focus();return}
-        let t=loja.tel;if(t.length===10||t.length===11)t="55"+t;location.href="https://wa.me/"+t+"?text="+encodeURIComponent(mensagem())}),
+      botao("Enviar pedido","bt grande",enviar),
       botao("Continuar escolhendo","bt grande simples",()=>{tela="lista";desenha()}),
-      el("p",{className:"aviso",textContent:"O pedido abre no seu WhatsApp já escrito; toque em enviar. A loja confirma preço, disponibilidade e pagamento. Esta página não pede senha nem dados de cartão."}))}
+      el("p",{className:"aviso",textContent:"A loja recebe o pedido, confere o estoque e confirma preço e pagamento com você. Esta página não pede senha nem dados de cartão."}))}
   else{tela="lista";
     const cats=[...new Map(itens.filter(x=>x.g).map(x=>[x.g.toLowerCase(),x.g])).values()].sort((a,b)=>a.localeCompare(b,"pt-BR"));
     m.append(el("input",{type:"search",placeholder:"Buscar produto",ariaLabel:"Buscar produto",value:busca,style:"margin-top:12px",oninput:e=>{busca=e.target.value;lista()}}));
@@ -96,6 +119,7 @@ async function abrir(){const slug=new URLSearchParams(location.search).get("c")|
     if(!r.ok)throw new Error("servidor");d=await r.json()}
   catch(e){falha("Não consegui abrir o catálogo","Confira a internet e tente de novo.",true);return}
   if(!d||!Array.isArray(d.itens)){falha("Catálogo indisponível","Este catálogo não está no ar. Fale com a loja.");return}
+  slugAtual=slug;
   loja={nome:texto(d.nome,120)||"Catálogo",tel:String(d.tel||"").replace(/\D/g,"").slice(0,13)};
   itens=d.itens.slice(0,300).filter(x=>x&&x.n).map(x=>({n:texto(x.n,120),v:Math.max(0,Number(x.v)||0),d:texto(x.d,200),g:texto(x.g,40),s:!!x.s,f:x.f}));
   document.title=loja.nome+" – Catálogo";$("nome").textContent=loja.nome;
