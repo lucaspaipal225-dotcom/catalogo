@@ -32,6 +32,7 @@ button.bt{border:0;border-radius:10px;background:var(--gold);color:#0B2545;font:
 .barra{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px}
 .barra button,.grande{display:block;width:100%;max-width:536px;margin:0 auto;padding:14px;font-size:15px}
 .grande{margin-top:14px}.simples{background:none!important;border:1.5px solid var(--line)!important;color:var(--tx)!important}
+.preco s{color:var(--mut);font-size:13px;margin-right:6px;font-weight:400}.preco b.promo{display:inline;color:#D6453D}.preco em{font-style:normal;background:#D6453D;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;margin-left:6px}.preco small{display:block;color:#D6453D;font-size:12px;margin-top:2px}h2.promoh{color:#D6453D}
 .total{display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin:14px 2px 0}
 .aviso{color:var(--mut);font-size:12.5px;margin:14px 2px}
 .erro{color:#D6453D}
@@ -62,13 +63,18 @@ function controle(k,depois){const q=carrinho.get(k)||0;
   if(!q)return botao("Adicionar","bt",()=>{muda(k,1);depois()});
   const menos=botao("−","",()=>{muda(k,-1);depois()}),mais=botao("+","",()=>{muda(k,1);depois()});
   menos.ariaLabel="Menos";mais.ariaLabel="Mais";return el("div",{className:"qtd"},menos,el("b",{textContent:String(q)}),mais)}
+const sod=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const fimTxt=t=>{const n=Math.round((sod(t)-sod(Date.now()))/864e5);return n<=0?"Termina hoje":n===1?"Termina amanhã":"Até "+new Date(t).toLocaleDateString("pt-BR").slice(0,5)};
+const preco=x=>x.a?el("span",{className:"preco"},el("s",{textContent:brl(x.a)}),el("b",{className:"promo",textContent:brl(x.v)}),el("em",{textContent:"-"+Math.round((1-x.v/x.a)*100)+"%"}),el("small",{textContent:fimTxt(x.t)})):el("b",{textContent:brl(x.v)});
 function cartao(x,k,depois){const f=foto(x.f);
   return el("div",{className:"item"},f?el("img",{className:"foto",src:f,alt:""}):el("div",{className:"foto",textContent:x.s?"🛠️":"📦"}),
-    el("div",{className:"nome"},x.n,x.d?el("small",{textContent:x.d}):null,x.g?el("small",{textContent:x.g}):null,el("b",{textContent:brl(x.v)})),controle(k,depois))}
+    el("div",{className:"nome"},x.n,x.d?el("small",{textContent:x.d}):null,x.g?el("small",{textContent:x.g}):null,preco(x)),controle(k,depois))}
 function barra(){const n=escolhidos().reduce((s,x)=>s+x.q,0),b=$("barra");b.replaceChildren();b.hidden=tela!=="lista"||!n;
   if(!b.hidden)b.append(botao(`Ver pedido: ${n} ${n===1?"item":"itens"} · ${brl(total())}`,"bt",()=>{tela="pedido";desenha();scrollTo(0,0)}))}
-function lista(){const L=$("lista");if(!L)return;const q=busca.toLowerCase();L.replaceChildren();
-  itens.forEach((x,k)=>{if((!grupo||x.g.toLowerCase()===grupo.toLowerCase())&&x.n.toLowerCase().includes(q))L.append(cartao(x,k,()=>{lista();barra()}))});
+function lista(){const L=$("lista");if(!L)return;const q=busca.toLowerCase(),dep=()=>{lista();barra()};L.replaceChildren();
+  const sep=!q&&!grupo&&itens.some(x=>x.a);
+  if(sep){L.append(el("h2",{className:"promoh",textContent:"Promoções"}));itens.forEach((x,k)=>{if(x.a)L.append(cartao(x,k,dep))});L.append(el("h2",{textContent:"Todos os produtos"}))}
+  itens.forEach((x,k)=>{if((!grupo||x.g.toLowerCase()===grupo.toLowerCase())&&x.n.toLowerCase().includes(q)&&!(sep&&x.a))L.append(cartao(x,k,dep))});
   if(!L.children.length)L.append(el("p",{className:"aviso",textContent:"Nenhum produto encontrado."}))}
 function mensagem(){const L=[`*${loja.nome}*`,"","*PEDIDO PELO CATÁLOGO*","","*Cliente*","Nome: "+dados.nome.trim(),"Entrega: "+(dados.ent.trim()||"Retirada na loja"),""];
   escolhidos().forEach(x=>L.push(`${x.q}x ${x.i.n} (${brl(x.i.v)}) – ${brl(x.q*x.i.v)}`));L.push(`*Total: ${brl(total())}*`);if(dados.obs.trim())L.push("Obs.: "+dados.obs.trim());return L.join("\n")}
@@ -121,7 +127,7 @@ async function abrir(){const slug=new URLSearchParams(location.search).get("c")|
   if(!d||!Array.isArray(d.itens)){falha("Catálogo indisponível","Este catálogo não está no ar. Fale com a loja.");return}
   slugAtual=slug;
   loja={nome:texto(d.nome,120)||"Catálogo",tel:String(d.tel||"").replace(/\D/g,"").slice(0,13)};
-  itens=d.itens.slice(0,300).filter(x=>x&&x.n).map(x=>({n:texto(x.n,120),v:Math.max(0,Number(x.v)||0),d:texto(x.d,200),g:texto(x.g,40),s:!!x.s,f:x.f}));
+  itens=d.itens.slice(0,300).filter(x=>x&&x.n).map(x=>{const v=Math.max(0,Number(x.v)||0),a=Math.max(0,Number(x.a)||0),t=Number(x.t)||0,fim=t>0&&Date.now()>t,promo=a>v&&v>0&&t>0&&!fim;return{n:texto(x.n,120),v:fim&&a>0?a:v,a:promo?a:0,t:promo?t:0,d:texto(x.d,200),g:texto(x.g,40),s:!!x.s,f:x.f}});
   document.title=loja.nome+" – Catálogo";$("nome").textContent=loja.nome;
   $("info").textContent=[d.endereco,d.atende,d.horario].map(t=>texto(t,400)).filter(Boolean).join(" · ");
   if(foto(d.logo)){$("logo").src=d.logo;$("logo").hidden=false}
