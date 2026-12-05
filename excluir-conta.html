@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TyK37Mdt4JIDgIHsWvwnnCJ1/lffHA/O4PVrK3Y+qzk='; connect-src https://hgmeukprghhaeqkpsyju.supabase.co; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Excluir conta — CT Gestão</title>
+<style>
+:root{--bg:#F4F6FA;--card:#fff;--tx:#1B2434;--mut:#5F6B7F;--line:#DDE3EC;--navy:#0B2545;--link:#0B4F9E}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1522;--card:#172033;--tx:#E8ECF3;--mut:#9AA6B8;--line:#2A3650;--link:#8FC1FF}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Roboto,sans-serif;overflow-wrap:anywhere}
+header{background:var(--navy);color:#fff;padding:20px 16px}
+header div,main{max-width:640px;margin:0 auto}
+header small{opacity:.85}h1{font-size:22px;margin:2px 0 0}
+main{padding:8px 16px 40px}h2{font-size:17px;margin:26px 0 6px}p,li{margin:8px 0}a{color:var(--link)}
+.caixa{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin-top:14px}
+[hidden]{display:none!important}label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+input[type=email],input[type=password]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
+button{display:block;width:100%;margin:14px 0;padding:14px;border:0;border-radius:10px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.perigo{background:#B3261E}button.simples{background:none;border:1.5px solid var(--line);color:var(--tx)}button:disabled{opacity:.5}
+label.marca{display:flex;gap:10px;align-items:flex-start;color:var(--tx)}label.marca input{width:20px;height:20px;flex:none}
+#msg{font-weight:600}#msg:empty{display:none}
+</style>
+</head>
+<body>
+<header><div><small>CT Gestão</small><h1>Excluir conta</h1></div></header>
+<main>
+<p>Aqui você pede a exclusão da sua conta do aplicativo <b>CT Gestão</b> e dos dados ligados a ela.</p>
+<div class="caixa"><h2>Pelo aplicativo (na hora)</h2>
+<ol><li>Abra o <b>CT Gestão</b> com internet e entre na sua conta.</li><li>Toque em <b>Configurações</b>.</li><li>No fim da tela, toque em <b>Excluir minha conta</b>.</li><li>Toque outra vez para <b>confirmar</b>.</li></ol></div>
+<div class="caixa" id="web"><h2>Por esta página (na hora)</h2>
+<noscript><p>Para excluir por aqui, ligue o JavaScript do navegador ou use o e-mail.</p></noscript>
+<form id="entrar" hidden>
+<p>Entre com a conta que você quer excluir.</p>
+<label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
+<label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+<button id="bEntrar" type="submit">Continuar</button>
+</form>
+<div id="confirmar" hidden>
+<p>Conta: <b id="conta"></b></p>
+<p><b>Isto apaga a conta e os dados dela. Não dá para desfazer.</b></p>
+<label class="marca"><input id="ciente" type="checkbox"> Entendo e quero excluir esta conta.</label>
+<button id="bExcluir" type="button" class="perigo" disabled>Excluir minha conta</button>
+<button id="bCancelar" type="button" class="simples">Cancelar</button>
+</div>
+<p id="msg" role="status" aria-live="polite"></p>
+</div>
+<div class="caixa"><h2>Esqueceu a senha? Peça por e-mail</h2>
+<ol><li>Escreva para <a href="mailto:ctgestao42@gmail.com?subject=Excluir%20minha%20conta">ctgestao42@gmail.com</a>, <b>usando o e-mail cadastrado na sua conta</b>.</li><li>No assunto, escreva <b>Excluir minha conta</b>.</li><li>No texto, informe o nome do seu negócio.</li></ol>
+<p>Não envie senha nem documentos. Podemos pedir uma confirmação para garantir que a conta é sua. A exclusão é feita em até 15 dias.</p></div>
+<h2>O que é apagado</h2>
+<ul><li>Cadastro (nome, e-mail, telefone, nome do negócio e cidade) e plano.</li><li>Cópia online dos cadastros do app, incluindo clientes, produtos, vendas e fotos.</li><li>Mensagens do suporte, pedidos, visitas, logos e comprovantes enviados.</li><li>Catálogo online publicado e acessos dos funcionários.</li><li>Código do aparelho usado para as notificações.</li></ul>
+<h2>O que pode continuar guardado</h2>
+<ul><li>Cópias de segurança do servidor, protegidas por senha, por <b>até 14 dias</b>.</li><li>Valor e data dos pagamentos recebidos pelo CT Gestão, em registro financeiro sem o seu nome.</li><li>Avisos internos da equipe que citem o nome do seu negócio, apagados depois de cerca de 30 dias.</li><li>O que a lei obrigar a guardar, pelo prazo que ela exigir.</li><li>Registros mantidos pelas empresas de pagamento, como o PagBank, conforme as regras delas.</li><li>Comprovantes que ficaram no celular de um funcionário que vendeu pela sua loja.</li></ul>
+<h2>Dados no seu celular</h2>
+<p>A exclusão pelo aplicativo também apaga os dados da conta naquele celular. Se excluir por esta página ou pedir por e-mail, desinstale o app ou apague os dados dele nas configurações do Android. A exclusão não pode ser desfeita.</p>
+<h2>Apagar só uma parte dos dados</h2>
+<p>Para pedir a exclusão de alguns dados sem encerrar a conta, escreva para o mesmo e-mail dizendo quais são.</p>
+<p>Veja também a <a href="privacidade.html">Política de privacidade</a>.</p>
+</main>
+<script>
+"use strict";
+/* Exclusão da conta pela internet: a pessoa entra com a própria conta e chama a mesma função do app.
+   A chave abaixo é pública; quem protege os dados são as regras do banco. Nada fica salvo no navegador. */
+(function () {
+  const BASE = "https://hgmeukprghhaeqkpsyju.supabase.co", CHAVE = "sb_publishable_1xts3aO2j3IygG2kX7O7mA_9-LSISa6";
+  const $ = (id) => document.getElementById(id);
+  let token = "", ocupado = false;
+  const dizer = (t) => { $("msg").textContent = t; };
+
+  async function pedir(caminho, corpo, metodo) {
+    const corte = new AbortController(), t = setTimeout(() => corte.abort(), 20000);
+    try {
+      const h = { apikey: CHAVE };
+      if (token) h.Authorization = "Bearer " + token;
+      if (corpo) h["Content-Type"] = "application/json";
+      const r = await fetch(BASE + caminho, { method: metodo || "POST", headers: h, signal: corte.signal, body: corpo ? JSON.stringify(corpo) : undefined });
+      const texto = await r.text();
+      let d = null;
+      try { d = texto ? JSON.parse(texto) : null; } catch (e) { /* resposta sem JSON */ }
+      if (!r.ok) throw { status: r.status, codigo: d && (d.error_code || d.code || d.error), msg: d && d.message };
+      return d;
+    } catch (e) {
+      throw e && e.status ? e : { status: 0 };
+    } finally {
+      clearTimeout(t);
+    }
+  }
+
+  function voltar() {
+    token = "";
+    $("confirmar").hidden = true; $("entrar").hidden = false;
+    $("senha").value = ""; $("ciente").checked = false; $("bExcluir").disabled = true;
+  }
+  async function comEspera(botao, fn) {
+    if (ocupado) return;
+    ocupado = true; botao.disabled = true;
+    try { await fn(); } finally { ocupado = false; botao.disabled = botao.id === "bExcluir" && !$("ciente").checked; }
+  }
+
+  $("entrar").hidden = false;
+  $("entrar").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const email = $("email").value.trim(), senha = $("senha").value;
+    if (!email || !senha) { dizer("Digite o e-mail e a senha."); return; }
+    comEspera($("bEntrar"), async () => {
+      dizer("Conferindo…");
+      try {
+        const d = await pedir("/auth/v1/token?grant_type=password", { email, password: senha });
+        token = d.access_token;
+        let negocio = "";
+        try {
+          const c = await pedir("/rest/v1/comerciantes?select=negocio&id=eq." + encodeURIComponent(d.user.id), null, "GET");
+          negocio = String((c && c[0] && c[0].negocio) || "");
+        } catch (e) { /* o nome é só para conferência */ }
+        $("conta").textContent = d.user.email + (negocio ? " — " + negocio : "");
+        $("senha").value = ""; $("entrar").hidden = true; $("confirmar").hidden = false;
+        dizer("");
+      } catch (e) {
+        dizer(e.status === 0 ? "Não consegui falar com o servidor. Confira a internet e tente de novo."
+          : e.status === 429 ? "Muitas tentativas. Espere alguns minutos e tente de novo."
+          : e.codigo === "email_not_confirmed" ? "Este e-mail ainda não foi confirmado. Peça a exclusão por e-mail, abaixo."
+          : e.status === 400 || e.status === 401 ? "E-mail ou senha incorretos."
+          : "Não deu certo agora. Tente mais tarde ou peça a exclusão por e-mail.");
+      }
+    });
+  });
+
+  $("ciente").addEventListener("change", () => { $("bExcluir").disabled = !$("ciente").checked; });
+  $("bExcluir").addEventListener("click", () => {
+    if (!$("ciente").checked) return;
+    comEspera($("bExcluir"), async () => {
+      dizer("Excluindo…");
+      try {
+        await pedir("/rest/v1/rpc/excluir_minha_conta", {});
+        voltar(); $("entrar").hidden = true; $("email").value = "";
+        dizer("✅ Conta excluída. Agora você pode desinstalar o aplicativo.");
+      } catch (e) {
+        const dono = /dono não pode/.test(e.msg || "");
+        voltar();
+        dizer(dono ? "A conta do dono não pode ser excluída por aqui."
+          : e.status === 0 ? "Não consegui confirmar a exclusão. Confira a internet e entre de novo para verificar."
+          : "A conta não foi excluída. Tente mais tarde ou peça a exclusão por e-mail.");
+      }
+    });
+  });
+  $("bCancelar").addEventListener("click", () => {
+    if (ocupado) return;
+    pedir("/auth/v1/logout?scope=local", null).catch(() => {});
+    voltar(); dizer("Nada foi excluído.");
+  });
+})();
+</script>
+</body>
+</html>
