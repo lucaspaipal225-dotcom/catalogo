@@ -48,6 +48,7 @@ button.bt:disabled{opacity:.5}
 .resumo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
 .resumo div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
 .aviso{color:var(--mut);font-size:12.5px;margin:14px 2px}
+.marca{text-align:center;color:var(--mut);font-size:12px;margin:22px 0 6px;opacity:.85}.marca b{color:var(--tx)}
 .erro{color:#D6453D}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:9}
 #zoom img{max-width:96vw;max-height:90vh;border-radius:8px}
@@ -143,7 +144,7 @@ function desenha(){const m=$("main");m.replaceChildren();
   servicos.forEach((s,i)=>{const on=marcados.has(i);
     m.append(el("button",{type:"button",className:"serv"+(on?" on":""),ariaPressed:String(on),onclick:()=>{if(marcados.has(i))marcados.delete(i);else if(marcados.size<10)marcados.add(i);desenha()}},
       el("span",{className:"ck",textContent:on?"✓":""}),el("span",{className:"nome"},s.n,el("small",{textContent:durTxt(s.m)+(s.d?" · "+s.d:"")})),el("b",{textContent:brl(s.v)})))});
-  m.append(el("p",{className:"aviso",textContent:"Você escolhe o horário no próximo passo. Agenda feita com o app CT Gestão."}));barra()}
+  m.append(el("p",{className:"aviso",textContent:"Você escolhe o horário no próximo passo."}),el("p",{className:"marca"},"Feito com ",el("b",{textContent:"CT Gestão"})));barra()}
 
 async function enviar(erro){
   if(enviando)return;
