@@ -9,6 +9,8 @@
 <title>Agende seu horário</title>
 <style>
 :root{--bg:#FBF4F7;--card:#fff;--tx:#2A1A24;--mut:#76606D;--line:#EBD9E2;--rosa:#B0145A;--rosa2:#FBE3EE}
+.ag{--bg:#F1F7F8;--tx:#10262B;--mut:#5B747A;--line:#D3E4E8;--rosa:#0F5E6E;--rosa2:#DDF0F3}
+@media(prefers-color-scheme:dark){.ag{--bg:#101A1D;--card:#1B292D;--tx:#E8F3F5;--mut:#A8C2C8;--line:#2E4349;--rosa:#3CA5B8;--rosa2:#1F3A41}}
 @media(prefers-color-scheme:dark){:root{--bg:#1B1218;--card:#2A1D25;--tx:#F5E9EF;--mut:#C2A9B6;--line:#46303C;--rosa:#E0508C;--rosa2:#3C2030}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Roboto,sans-serif}
@@ -105,7 +107,7 @@ function zoom(src){const z=$("zoom");z.replaceChildren(el("img",{src,alt:""}));z
 function desenha(){const m=$("main");m.replaceChildren();
   if(tela==="feito"&&feito){
     m.append(el("h2",{textContent:"Pedido enviado!"}),
-      el("p",{className:"aviso",textContent:feito.nome+", a manicure recebeu o seu pedido para "+feito.quando+". Ela vai confirmar pelo WhatsApp. O horário só fica marcado depois da confirmação."}),
+      el("p",{className:"aviso",textContent:feito.nome+", "+QUEM+" recebeu o seu pedido para "+feito.quando+". A confirmação chega pelo WhatsApp. O horário só fica marcado depois da confirmação."}),
       pg.telOk?botao("Avisar também pelo WhatsApp","bt grande simples",()=>{location.href="https://wa.me/"+(pg.tel.length<=11?"55":"")+pg.tel+"?text="+encodeURIComponent(feito.msg)}):null,
       botao("Pedir outro horário","bt grande",()=>{tela="lista";feito=null;marcados.clear();desenha();scrollTo(0,0)}));barra();return}
   if(tela==="dados"&&horaSel){
@@ -122,11 +124,11 @@ function desenha(){const m=$("main");m.replaceChildren();
       ...campo("co","Observações (opcional)","obs",true),erro,
       botao("Pedir este horário","bt grande",()=>enviar(erro)),
       botao("Voltar","bt grande simples",()=>{tela="horario";desenha()}),
-      el("p",{className:"aviso",textContent:"A manicure confirma o horário com você. Esta página não pede senha nem dados de cartão."}));barra();return}
+      el("p",{className:"aviso",textContent:Q1+" confirma o horário com você. Esta página não pede senha nem dados de cartão."}));barra();return}
   if(tela==="horario"){
     const D=dias();
     m.append(el("h2",{textContent:"Escolha o dia e o horário"}),el("p",{className:"aviso",textContent:"Serviços: "+escolhidos().map(x=>x.n).join(", ")+" · "+durTxt(minutos())+" · "+brl(total())}));
-    if(!D.length)m.append(el("p",{className:"aviso",textContent:"Não há horários livres para esta duração nos próximos dias. Fale com a manicure pelo WhatsApp."}));
+    if(!D.length)m.append(el("p",{className:"aviso",textContent:"Não há horários livres para esta duração nos próximos dias. Fale com "+QUEM+" pelo WhatsApp."}));
     else{if(!diaSel||!D.some(x=>x.k===diaSel.k))diaSel=D[0];
       m.append(el("div",{className:"chips"},...D.map(x=>botao(x.rot,x.k===diaSel.k?"on":"",()=>{diaSel=x;horaSel=null;desenha()}))));
       const atual=D.find(x=>x.k===diaSel.k);diaSel=atual;
@@ -155,7 +157,7 @@ async function enviar(erro){
     if(!r.ok){let msg="";try{msg=(await r.json()).message||""}catch(e){}
       enviando=false;
       const claro=r.status>=400&&r.status<500&&msg&&msg.length<160&&!/^\W*(JWT|permission|new row)/i.test(msg);
-      erro.textContent=claro?msg:"Não consegui enviar agora. Tente de novo ou chame a manicure no WhatsApp.";
+      erro.textContent=claro?msg:"Não consegui enviar agora. Tente de novo ou chame "+QUEM+" no WhatsApp.";
       if(claro&&/reservado|fora do atendimento|mais à frente|saiu da página/i.test(msg)){
         const nomes=escolhidos().map(x=>x.n);await carregar(true).catch(()=>{});
         marcados.clear();servicos.forEach((x,i)=>{if(nomes.includes(x.n))marcados.add(i)});
@@ -168,6 +170,7 @@ async function enviar(erro){
   catch(e){enviando=false;erro.textContent="Sem internet agora. Tente de novo."}}
 
 const falha=(t,x,tentar)=>{$("main").replaceChildren(el("h2",{textContent:t}),el("p",{className:"aviso",textContent:x}),tentar?botao("Tentar de novo","bt grande",()=>abrir()):"")};
+let QUEM="a manicure",Q1="A manicure";
 async function carregar(silencioso){
   const r=await fetch(BASE+"/rest/v1/rpc/ver_pagina_manicure",{method:"POST",headers:{apikey:CHAVE,"Content-Type":"application/json"},body:JSON.stringify({p_slug:slug})});
   if(!r.ok)throw new Error("servidor");const d=await r.json();
@@ -178,13 +181,14 @@ async function carregar(silencioso){
   ocupado=par(d.ocupado).concat(par(d.reservas));
   servicos=d.servicos.slice(0,60).filter(x=>x&&x.n).map(x=>({n:texto(x.n,120),v:Math.max(0,Number(x.v)||0),m:Math.min(600,Math.max(15,Math.round(Number(x.m))||60)),d:texto(x.d,120)}));
   pg={nome:texto(d.nome,120)||"Agenda",tel,telOk:tel.length>=10,bio:texto(d.bio,600),fotos:(Array.isArray(d.fotos)?d.fotos:[]).slice(0,12).map(foto).filter(Boolean),exp:d.exp&&typeof d.exp==="object"?d.exp:{}};
+  if(d.tp==="agenda"){document.documentElement.classList.add("ag");QUEM="o profissional";Q1="O profissional"}
   document.title=pg.nome+" – Agende seu horário";$("nome").textContent=pg.nome;
   $("info").textContent=[d.endereco,d.insta?"@"+String(d.insta).replace(/^@/,""):""].map(t=>texto(t,300)).filter(Boolean).join(" · ");
   if(foto(d.logo)){$("logo").src=d.logo;$("logo").hidden=false}
   if(foto(d.capa)){$("capa").src=d.capa;$("capa").hidden=false}}
 async function abrir(){slug=new URLSearchParams(location.search).get("c")||"";
-  if(!/^[a-f0-9]{20}$/.test(slug)){falha("Link incompleto","Peça o link novamente à manicure.");return}
-  try{await carregar(false)}catch(e){falha(e.message==="vazio"?"Página indisponível":"Não consegui abrir a agenda",e.message==="vazio"?"Esta página não está no ar. Fale com a manicure.":"Confira a internet e tente de novo.",e.message!=="vazio");return}
+  if(!/^[a-f0-9]{20}$/.test(slug)){falha("Link incompleto","Peça o link novamente a quem atende você.");return}
+  try{await carregar(false)}catch(e){falha(e.message==="vazio"?"Página indisponível":"Não consegui abrir a agenda",e.message==="vazio"?"Esta página não está no ar. Fale com quem atende você.":"Confira a internet e tente de novo.",e.message!=="vazio");return}
   desenha()}
 abrir();
 </script>
