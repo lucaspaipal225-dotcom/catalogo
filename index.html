@@ -66,7 +66,7 @@ function controle(k,depois){const q=carrinho.get(k)||0;
   menos.ariaLabel="Menos";mais.ariaLabel="Mais";return el("div",{className:"qtd"},menos,el("b",{textContent:String(q)}),mais)}
 const sod=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const fimTxt=t=>{const n=Math.round((sod(t)-sod(Date.now()))/864e5);return n<=0?"Termina hoje":n===1?"Termina amanhã":"Até "+new Date(t).toLocaleDateString("pt-BR").slice(0,5)};
-const preco=x=>x.a?el("span",{className:"preco"},el("s",{textContent:brl(x.a)}),el("b",{className:"promo",textContent:brl(x.v)}),el("em",{textContent:"-"+Math.round((1-x.v/x.a)*100)+"%"}),el("small",{textContent:fimTxt(x.t)})):el("b",{textContent:brl(x.v)+(x.k?" por kg":"")});
+const preco=x=>x.a?el("span",{className:"preco"},el("s",{textContent:brl(x.a)}),el("b",{className:"promo",textContent:brl(x.v)+(x.k?" por kg":"")}),el("em",{textContent:"-"+Math.round((1-x.v/x.a)*100)+"%"}),el("small",{textContent:fimTxt(x.t)})):el("b",{textContent:brl(x.v)+(x.k?" por kg":"")});
 function cartao(x,k,depois){const f=foto(x.f);
   return el("div",{className:"item"},f?el("img",{className:"foto",src:f,alt:""}):el("div",{className:"foto",textContent:x.k?"⚖️":x.s?"🛠️":"📦"}),
     el("div",{className:"nome"},x.n,x.d?el("small",{textContent:x.d}):null,x.g?el("small",{textContent:x.g}):null,preco(x)),x.k?null:controle(k,depois))}
